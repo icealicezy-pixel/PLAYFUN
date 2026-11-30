@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Gambar & Tantangan Harian 🎨</title>
+  <style>
+    :root {
+      --bg: #fdf6f8;
+      --card: #ffffff;
+      --primary: #ff7aa2;
+      --primary-dark: #e85d88;
+      --text: #3d354b;
+      --muted: #8c829b;
+      --gold: #ffbe3d;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 650px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
+      text-align: center;
+      padding: 10px 0;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      color: var(--primary-dark);
+    }
+
+    header p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(255, 122, 162, 0.12);
+    }
+
+    /* Randomizer Section */
+    .theme-box {
+      background: #fff5f8;
+      border: 2px dashed var(--primary);
+      border-radius: 16px;
+      padding: 24px 16px;
+      text-align: center;
+      min-height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 16px;
+      transition: transform 0.2s ease;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 12px rgba(255, 122, 162, 0.35);
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+
+    .btn-checkin {
+      background: #4cd195;
+      color: white;
+      box-shadow: 0 4px 12px rgba(76, 209, 149, 0.35);
+      margin-top: 12px;
+    }
+
+    .btn-checkin:disabled {
+      background: #cbd5e1;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Streak Section */
+    .streak-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .streak-count {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 12px;
+      background: #f1e8ec;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--gold));
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    /* Badges Grid */
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .badge {
+      background: #f8f6fa;
+      border: 2px solid #ece7f2;
+      border-radius: 16px;
+      padding: 14px 8px;
+      text-align: center;
+      opacity: 0.45;
+      filter: grayscale(100%);
+      transition: all 0.3s ease;
+    }
+
+    .badge.unlocked {
+      opacity: 1;
+      filter: grayscale(0%);
+      background: #fffdf5;
+      border-color: var(--gold);
+      box-shadow: 0 4px 12px rgba(255, 190, 61, 0.25);
+      transform: scale(1.03);
+    }
+
+    .badge-icon { font-size: 2.2rem; display: block; margin-bottom: 6px; }
+    .badge-title { font-weight: 700; font-size: 0.85rem; display: block; }
+    .badge-days { font-size: 0.75rem; color: var(--muted); }
+
+    .reset-link {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      cursor: pointer;
+      text-decoration: underline;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🎨 Ide Gambar & Tantangan</h1>
+    <p>Acak idemu, gambar setiap hari, dan kumpulkan semua lencananya!</p>
+  </header>
+
+  <!-- Card 1: Randomizer -->
+  <div class="card">
+    <div class="theme-box" id="themeDisplay">
+      Klik tombol di bawah untuk mengacak tema gambar! ✨
+    </div>
+    <button class="btn btn-primary" onclick="generateTheme()">🎲 Acak Tema Menggambar</button>
+  </div>
+
+  <!-- Card 2: Streak & Check-in -->
+  <div class="card">
+    <div class="streak-header">
+      <div>
+        <strong>Tantangan Harian</strong>
+        <div style="font-size: 0.85rem; color: var(--muted);" id="nextTargetText">Target berikutnya: 3 hari</div>
+      </div>
+      <div class="streak-count">🔥 <span id="streakNum">0</span> Hari</div>
+    </div>
+
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+
+    <button class="btn btn-checkin" id="checkinBtn" onclick="completeToday()">
+      ✅ Aku Sudah Menggambar Hari Ini!
+    </button>
+  </div>
+
+  <!-- Card 3: Koleksi Lencana -->
+  <div class="card">
+    <strong>🏅 Koleksi Medali & Lencana</strong>
+    <div class="badges-grid" id="badgesGrid"></div>
+    <div class="reset-link" onclick="resetProgress()">Reset progres dari awal</div>
+  </div>
+</div>
+
+<script>
+  // --- GENERATOR EFEK SUARA (LANGSUNG DI HTML/JS) ---
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  function playSound(type) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    const now = audioCtx.currentTime;
+
+    if (type === 'roll') {
+      // Bunyi "pop" saat klik acak tema
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(400, now);
+      osc.frequency.exponentialRampToValueAtTime(750, now + 0.12);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    } 
+    else if (type === 'checkin') {
+      // Bunyi "ding!" saat check-in harian
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.1);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+      osc.start(now);
+      osc.stop(now + 0.35);
+    } 
+    else if (type === 'badge') {
+      // Melodi kemenangan saat dapat medali baru!
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((freq, idx) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'triangle';
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.frequency.setValueAtTime(freq, now + idx * 0.12);
+        g.gain.setValueAtTime(0.25, now + idx * 0.12);
+        g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.12 + 0.3);
+        o.start(now + idx * 0.12);
+        o.stop(now + idx * 0.12 + 0.3);
+      });
+    }
+  }
+
+  // --- DATA TEMA MENGGAMBAR ---
+  const subjects = [
+    "Kucing gemuk", "Penyihir cilik", "Robot ramah", "Naga bayi", 
+    "Rubah berekor sembilan", "Kelinci astronot", "Peri bunga", 
+    "Beruang kutub", "Hantu lucu", "Putri duyung", "Anak anjing detektif"
+  ];
+
+  const actions = [
+    "sedang minum boba", "membaca buku sihir", "terbang naik sapu",
+    "memasak kue stroberi", "bermain gitar", "tidur di atas awan",
+    "menanam bunga matahari", "memegang payung warna-warni", "melukis pelangi"
+  ];
+
+  const settings = [
+    "di bawah hujan bintang", "di dalam cangkir teh raksasa", "di hutan jamur menyala",
+    "di atas bulan sabit", "di toko roti ajaib", "di taman bunga sakura",
+    "dengan gaya chibi imut", "dengan nuansa warna pastel"
+  ];
+
+  // --- TARGET MEDALI: 3, 5, 9, 12, 15, 18 HARI ---
+  const milestones = [
+    { days: 3, title: "Pemula Rajin", icon: "🥉" },
+    { days: 5, title: "Tangan Kreatif", icon: "🥈" },
+    { days: 9, title: "Pelukis Tekun", icon: "🥇" },
+    { days: 12, title: "Seniman Muda", icon: "🎨" },
+    { days: 15, title: "Bintang Kanvas", icon: "🌟" },
+    { days: 18, title: "Master Ilustrasi", icon: "👑" }
+  ];
+
+  let streak = parseInt(localStorage.getItem('draw_streak')) || 0;
+  let lastDate = localStorage.getItem('draw_last_date') || null;
+
+  function getTodayString() {
+    return new Date().toISOString().split('T')[0];
+  }
+
+  function getYesterdayString() {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    return d.toISOString().split('T')[0];
+  }
+
+  function validateStreak() {
+    const today = getTodayString();
+    const yesterday = getYesterdayString();
+    if (lastDate && lastDate !== today && lastDate !== yesterday) {
+      streak = 0;
+      localStorage.setItem('draw_streak', 0);
+    }
+  }
+
+  function generateTheme() {
+    playSound('roll');
+    const display = document.getElementById('themeDisplay');
+    display.style.transform = "scale(0.95)";
+    
+    setTimeout(() => {
+      const s = subjects[Math.floor(Math.random() * subjects.length)];
+      const a = actions[Math.floor(Math.random() * actions.length)];
+      const st = settings[Math.floor(Math.random() * settings.length)];
+      display.innerText = `✨ ${s} ${a} ${st} ✨`;
+      display.style.transform = "scale(1)";
+    }, 150);
+  }
+
+  function completeToday() {
+    const today = getTodayString();
+    if (lastDate === today) return;
+
+    streak += 1;
+    lastDate = today;
+
+    localStorage.setItem('draw_streak', streak);
+    localStorage.setItem('draw_last_date', lastDate);
+
+    const unlockedNow = milestones.find(m => m.days === streak);
+    if (unlockedNow) {
+      playSound('badge');
+      setTimeout(() => {
+        alert(`🎉 SELAMAT! Kamu menggambar ${streak} hari berturut-turut dan membuka lencana "${unlockedNow.title}" ${unlockedNow.icon}!`);
+      }, 200);
+    } else {
+      playSound('checkin');
+    }
+
+    renderUI();
+  }
+
+  function renderUI() {
+    validateStreak();
+    document.getElementById('streakNum').innerText = streak;
+
+    const btn = document.getElementById('checkinBtn');
+    if (lastDate === getTodayString()) {
+      btn.disabled = true;
+      btn.innerText = "🎉 Hebat! Kamu Sudah Check-in Hari Ini";
+    } else {
+      btn.disabled = false;
+      btn.innerText = "✅ Aku Sudah Menggambar Hari Ini!";
+    }
+
+    const percentage = Math.min((streak / 18) * 100, 100);
+    document.getElementById('progressFill').style.width = percentage + "%";
+
+    const nextM = milestones.find(m => m.days > streak);
+    document.getElementById('nextTargetText').innerText = nextM 
+      ? `Target lencana berikutnya: ${nextM.days} hari berturut-turut` 
+      : "Semua lencana utama sudah terbuka! 🏆";
+
+    const grid = document.getElementById('badgesGrid');
+    grid.innerHTML = "";
+    milestones.forEach(m => {
+      const isUnlocked = streak >= m.days;
+      grid.innerHTML += `
+        <div class="badge ${isUnlocked ? 'unlocked' : ''}">
+          <span class="badge-icon">${m.icon}</span>
+          <span class="badge-title">${m.title}</span>
+          <span class="badge-days">${m.days} Hari</span>
+        </div>
+      `;
+    });
+  }
+
+  function resetProgress() {
+    if (confirm("Yakin ingin mengulang hitungan hari dari 0?")) {
+      streak = 0;
+      lastDate = null;
+      localStorage.removeItem('draw_streak');
+      localStorage.removeItem('draw_last_date');
+      renderUI();
+    }
+  }
+
+  renderUI();
+</script>
+
+</body>
+</html>
